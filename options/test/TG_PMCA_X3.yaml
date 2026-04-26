@@ -1,0 +1,87 @@
+name: TG_PMCA
+model_type: TSRModel
+scale: 3
+num_gpu: 1  # set num_gpu: 0 for cpu mode
+manual_seed: 0
+
+datasets:
+  test_1:
+    name: Set5
+    type: PairedImageDataset
+    dataroot_gt: data/val/TestDataSR/HR/Set5/x3
+    dataroot_lq: data/val/TestDataSR/LR/LRBI/Set5/x3
+    filename_tmpl: '{}'
+    io_backend:
+      type: disk
+
+  test_2:
+    name: Set14
+    type: PairedImageDataset
+    dataroot_gt: data/val/TestDataSR/HR/Set14/x3
+    dataroot_lq: data/val/TestDataSR/LR/LRBI/Set14/x3
+    filename_tmpl: '{}'
+    io_backend:
+      type: disk
+
+  test_3:
+    name: B100
+    type: PairedImageDataset
+    dataroot_gt: data/val/TestDataSR/HR/B100/x3
+    dataroot_lq: data/val/TestDataSR/LR/LRBI/B100/x3
+    filename_tmpl: '{}'
+    io_backend:
+      type: disk
+
+  test_4:
+    name: Urban100
+    type: PairedImageDataset
+    dataroot_gt: data/val/TestDataSR/HR/Urban100/x3
+    dataroot_lq: data/val/TestDataSR/LR/LRBI/Urban100/x3
+    filename_tmpl: '{}'
+    io_backend:
+      type: disk
+
+  test_5:
+    name: Manga109
+    type: PairedImageDataset
+    dataroot_gt: data/val/TestDataSR/HR/Manga109/x3
+    dataroot_lq: data/val/TestDataSR/LR/LRBI/Manga109/x3
+    filename_tmpl: '{}'
+    io_backend:
+      type: disk
+
+
+# network structures
+network_g:
+  type: TG_PMCA
+  dim: 64
+  pdim: 16
+  kernel_size: 13
+  n_blocks: 5
+  conv_blocks: 5
+  window_size: 32
+  num_heads: 4
+  upscaling_factor: 3
+  exp_ratio: 1.25
+  attn_type: Naive  # Naive, SDPA, Flex
+
+# path
+path:
+  pretrain_network_g: ./pretrained/TG_PMCA/base/3x/net_g_500000.pth
+  param_key_g: 'params_ema'
+  strict_load_g: true
+
+# validation settings
+val:
+  save_img: true
+  suffix: ~  # add suffix to saved images, if None, use exp name
+
+  metrics:
+    psnr: # metric name, can be arbitrary
+      type: calculate_psnr
+      crop_border: 3
+      test_y_channel: true
+    ssim:
+      type: calculate_ssim
+      crop_border: 3
+      test_y_channel: true
